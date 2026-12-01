@@ -2,9 +2,13 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Una Favola di Natale</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Video Gazzera Viva</title>
     <style>
+        /* ==============================================================
+           BLOCCO 1: IMPOSTAZIONI SCHERMO INTERO NERO
+           Elimina tutti i margini e riempie il 100% dello schermo
+           ============================================================== */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -15,131 +19,98 @@
             width: 100%;
             height: 100%;
             background-color: #000000;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             overflow: hidden;
-        }
-
-        /* Schermata iniziale con la prima slide come sfondo */
-        .start-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            /* Nome dell'immagine della prima slide */
-            background-image: url('copertina.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-
-        /* Leggera velatura scura sopra lo sfondo per far risaltare il bottone */
-        .start-screen::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.35);
-            z-index: 1;
-        }
-
-        .start-screen.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        /* Pulsante Play natalizio */
-        .play-btn {
-            position: relative;
-            z-index: 2;
-            background: linear-gradient(135deg, #d32f2f, #b71c1c);
-            color: #ffffff;
-            border: 3px solid #ffd54f;
-            padding: 20px 42px;
-            font-size: 1.4rem;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 213, 79, 0.5);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .play-btn:hover {
-            transform: scale(1.08);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 35px rgba(255, 213, 79, 0.8);
-        }
-
-        /* Contenitore Video */
-        .video-container {
-            width: 100%;
-            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #000000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
+        /* ==============================================================
+           BLOCCO 2: DIMENSIONI DEL LETTORE VIDEO
+           Adatta il video a tutto schermo senza tagliarlo
+           ============================================================== */
         video {
             width: 100%;
             height: 100%;
-            object-fit: contain; /* Mantiene le proporzioni senza tagliare il video */
+            object-fit: contain;
+        }
+
+        /* ==============================================================
+           BLOCCO 3: PULSANTE ATTIVA AUDIO
+           Compare in alto per sbloccare l'audio con un tocco su smartphone
+           ============================================================== */
+        .unmute-btn {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(211, 47, 47, 0.9);
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+            transition: opacity 0.3s ease;
+        }
+
+        .unmute-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- Schermata iniziale con prima slide come sfondo -->
-    <div class="start-screen" id="startScreen">
-        <button class="play-btn" onclick="avviaFavola()">
-            ▶ PLAY
-        </button>
-    </div>
+    <!-- ==============================================================
+         BLOCCO 4: TASTO PER ATTIVARE L'AUDIO
+         ============================================================== -->
+    <button class="unmute-btn" id="unmuteBtn" onclick="attivaAudio()">
+        🔊 TOCCA PER ATTIVARE L'AUDIO
+    </button>
 
-    <!-- Video a tutto schermo -->
-    <div class="video-container">
-        <video id="videoFavola" controls playsinline preload="auto">
-            <!-- Sostituisci con il link "View raw" di GitHub se il video è pesante -->
-            <source src="favola.mp4" type="video/mp4">
-            Il tuo browser non supporta la riproduzione video.
-        </video>
-    </div>
+    <!-- ==============================================================
+         BLOCCO 5: LETTORE VIDEO AUTOMATICO (SENZA COPERTINA)
+         Carica direttamente il file video all'apertura del link
+         ============================================================== -->
+    <video id="mioVideo" autoplay muted loop playsinline controls controlsList="nodownload">
+        <!-- 👇 ASSICURATI CHE IL FILE SU GITHUB SI CHIAMI 'video.mp4' 👇 -->
+        <source src="video.mp4" type="video/mp4">
+        Il tuo browser non supporta la riproduzione video.
+    </video>
 
+    <!-- ==============================================================
+         BLOCCO 6: SCRIPT AVVIO E CONTROLLO AUDIO
+         ============================================================== -->
     <script>
-        function avviaFavola() {
-            var startScreen = document.getElementById('startScreen');
-            var video = document.getElementById('videoFavola');
+        var video = document.getElementById('mioVideo');
+        var btn = document.getElementById('unmuteBtn');
 
-            // Nasconde la schermata di copertina
-            startScreen.classList.add('hidden');
+        // Tenta l'avvio automatico appena la pagina si apre
+        window.addEventListener('load', function() {
+            video.play().catch(function(err) {
+                console.log("Avvio automatico in attesa di interazione:", err);
+            });
+        });
 
-            // Avvia il video
+        // Attiva l'audio e nasconde il pulsante rosso
+        function attivaAudio() {
+            video.muted = false;
+            video.volume = 1.0;
             video.play();
-
-            // Attiva lo schermo intero (Fullscreen) su tutti i dispositivi
-            if (video.requestFullscreen) {
-                video.requestFullscreen();
-            } else if (video.webkitRequestFullscreen) { /* Safari / Chrome */
-                video.webkitRequestFullscreen();
-            } else if (video.webkitEnterFullscreen) { /* iPhone iOS */
-                video.webkitEnterFullscreen();
-            } else if (video.msRequestFullscreen) { /* Edge / IE */
-                video.msRequestFullscreen();
-            }
+            btn.classList.add('hidden');
         }
+
+        // Nasconde il pulsante anche se l'utente attiva l'audio dai controlli del player
+        video.addEventListener('volumechange', function() {
+            if (!video.muted && video.volume > 0) {
+                btn.classList.add('hidden');
+            }
+        });
     </script>
 
 </body>
